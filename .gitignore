@@ -1,0 +1,91 @@
+import pygame
+import sys
+
+pygame.init()
+
+# Screen
+WIDTH, HEIGHT = 900, 600
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption("Mini Football Game")
+
+# Colors
+GREEN = (34, 139, 34)
+WHITE = (255,255,255)
+RED = (255,0,0)
+BLUE = (0,0,255)
+
+clock = pygame.time.Clock()
+
+# Player
+player = pygame.Rect(100,300,40,40)
+player_speed = 5
+
+# Ball
+ball = pygame.Rect(450,300,20,20)
+ball_speed_x = 0
+ball_speed_y = 0
+
+# Goals
+left_goal = pygame.Rect(0,250,10,100)
+right_goal = pygame.Rect(890,250,10,100)
+
+score_left = 0
+score_right = 0
+
+font = pygame.font.SysFont(None,40)
+
+while True:
+
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            pygame.quit()
+            sys.exit()
+
+    keys = pygame.key.get_pressed()
+
+    # Player movement
+    if keys[pygame.K_w]:
+        player.y -= player_speed
+    if keys[pygame.K_s]:
+        player.y += player_speed
+    if keys[pygame.K_a]:
+        player.x -= player_speed
+    if keys[pygame.K_d]:
+        player.x += player_speed
+
+    # Kick ball
+    if player.colliderect(ball):
+        ball_speed_x = 6
+        ball_speed_y = 2
+
+    # Ball movement
+    ball.x += ball_speed_x
+    ball.y += ball_speed_y
+
+    ball_speed_x *= 0.98
+    ball_speed_y *= 0.98
+
+    # Goal detection
+    if ball.colliderect(left_goal):
+        score_right += 1
+        ball.center = (450,300)
+
+    if ball.colliderect(right_goal):
+        score_left += 1
+        ball.center = (450,300)
+
+    # Draw field
+    screen.fill(GREEN)
+
+    pygame.draw.rect(screen,WHITE,left_goal)
+    pygame.draw.rect(screen,WHITE,right_goal)
+
+    pygame.draw.rect(screen,BLUE,player)
+    pygame.draw.circle(screen,WHITE,ball.center,10)
+
+    # Scoreboard
+    score_text = font.render(f"{score_left} : {score_right}",True,WHITE)
+    screen.blit(score_text,(420,20))
+
+    pygame.display.update()
+    clock.tick(60)
